@@ -59,8 +59,8 @@ Preferences prefs;
 
 // ============== DATA LOGGING ==============
 // Using PSRAM for large log buffer - can store entire 12+ hour run
-const int MAX_LOG_SIZE = 4000;        // ~12 hours at 15s intervals
-const unsigned long LOG_INTERVAL = 15000;  // Log every 15 seconds
+const int MAX_LOG_SIZE = 4000;        // ~66 hours at 1min intervals (PSRAM)
+const unsigned long LOG_INTERVAL = 60000;  // Log every 60 seconds (1 minute)
 const unsigned long STATE_SAVE_INTERVAL = 60000;  // Save state every 60 seconds
 
 struct LogEntry {
@@ -262,7 +262,7 @@ void setup() {
                 ESP.getFreePsram() / 1024);
   Serial.printf("Log capacity: %d entries (~%d hours)\n",
                 psramAvailable ? MAX_LOG_SIZE : 2000,
-                (psramAvailable ? MAX_LOG_SIZE : 2000) * 15 / 3600);
+                (psramAvailable ? MAX_LOG_SIZE : 2000) / 60);  // 1 min intervals
   Serial.println("\nCommands: start, stop, skip, prev, status, temp, log, resume, clear");
   Serial.println("Web interface at IP shown above\n");
 
