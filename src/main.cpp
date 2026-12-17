@@ -184,10 +184,10 @@ void setup() {
     }
   }
 
-  // Fallback to regular RAM if no PSRAM (smaller buffer)
+  // Fallback to regular RAM if no PSRAM (larger buffer for 8+ hours)
   if (!dataLog) {
-    dataLog = (LogEntry*)malloc(1000 * sizeof(LogEntry));  // ~12KB
-    Serial.println("Using regular RAM for log (limited to 1000 entries)");
+    dataLog = (LogEntry*)malloc(2000 * sizeof(LogEntry));  // ~24KB for 8+ hours
+    Serial.println("Using regular RAM for log (limited to 2000 entries)");
   }
 
   // Initialize LittleFS
@@ -261,8 +261,8 @@ void setup() {
   Serial.printf("PSRAM: %s (%d KB free)\n", psramAvailable ? "Yes" : "No",
                 ESP.getFreePsram() / 1024);
   Serial.printf("Log capacity: %d entries (~%d hours)\n",
-                psramAvailable ? MAX_LOG_SIZE : 1000,
-                (psramAvailable ? MAX_LOG_SIZE : 1000) * 15 / 3600);
+                psramAvailable ? MAX_LOG_SIZE : 2000,
+                (psramAvailable ? MAX_LOG_SIZE : 2000) * 15 / 3600);
   Serial.println("\nCommands: start, stop, skip, prev, status, temp, log, resume, clear");
   Serial.println("Web interface at IP shown above\n");
 
@@ -320,7 +320,7 @@ void loop() {
 void logDataPoint() {
   if (!dataLog || currentTemp < -900) return;
 
-  int maxSize = psramAvailable ? MAX_LOG_SIZE : 1000;
+  int maxSize = psramAvailable ? MAX_LOG_SIZE : 2000;
   if (logCount >= maxSize) return;  // Log full
 
   unsigned long relativeTime = processRunning ? (millis() - processStartTime) : millis();
@@ -711,7 +711,7 @@ void handleSerialCommands() {
       Serial.println(WiFi.localIP());
     }
     else if (cmd == "log") {
-      Serial.printf("Log entries: %d / %d\n", logCount, psramAvailable ? MAX_LOG_SIZE : 1000);
+      Serial.printf("Log entries: %d / %d\n", logCount, psramAvailable ? MAX_LOG_SIZE : 2000);
       Serial.printf("PSRAM: %s\n", psramAvailable ? "Yes" : "No");
       if (logCount > 0) {
         unsigned long duration = dataLog[logCount-1].timestamp - dataLog[0].timestamp;
