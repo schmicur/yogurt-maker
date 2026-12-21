@@ -135,7 +135,7 @@ const unsigned long STAGE_START_DELAY = 5000;
 bool tempRequested = false;
 
 // ============== BUTTON DEBOUNCE ==============
-const unsigned long DEBOUNCE_DELAY = 30;
+const unsigned long DEBOUNCE_DELAY = 250;  // 250ms to prevent double-triggering stages
 unsigned long lastNextButtonTime = 0;
 unsigned long lastPrevButtonTime = 0;
 bool lastNextButtonState = HIGH;
