@@ -809,7 +809,13 @@ void runStage() {
       break;
 
     case STAGE_WAIT:
-      heaterOn = false;
+      // Hold at target temperature while waiting for user action (e.g., adding culture)
+      if (currentTemp < (stage->targetTemp - stage->tolerance)) {
+        heaterOn = true;
+      } else if (currentTemp > (stage->targetTemp + stage->tolerance)) {
+        heaterOn = false;
+      }
+      // No auto-advance - user must press Next when ready
       break;
 
     case STAGE_DONE:
