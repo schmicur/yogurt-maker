@@ -531,15 +531,13 @@ const char index_html[] PROGMEM = R"rawliteral(
       chartIdle.style.display = 'none';
       chartCanvas.style.display = 'block';
 
-      const labels = [];
       const temps = [];
       const heaterPoints = [];
       let minTemp = 999, maxTemp = -999, sumTemp = 0;
 
       logData.data.forEach((entry, i) => {
         const timeMin = entry[0] / 60000;
-        labels.push(timeMin.toFixed(1));
-        temps.push(entry[1]);
+        temps.push({ x: timeMin, y: entry[1] });
 
         if (entry[2]) {
           heaterPoints.push({ x: timeMin, y: entry[1] });
@@ -558,16 +556,14 @@ const char index_html[] PROGMEM = R"rawliteral(
       document.getElementById('statPoints').textContent = logData.count;
 
       if (chart) {
-        chart.data.labels = labels;
         chart.data.datasets[0].data = temps;
         chart.data.datasets[1].data = heaterPoints;
         chart.update('none');
       } else {
         const ctx = document.getElementById('tempChart').getContext('2d');
         chart = new Chart(ctx, {
-          type: 'line',
+          type: 'scatter',
           data: {
-            labels: labels,
             datasets: [
               {
                 label: 'Temperature',
@@ -575,6 +571,7 @@ const char index_html[] PROGMEM = R"rawliteral(
                 borderColor: '#4ecdc4',
                 backgroundColor: 'rgba(78, 205, 196, 0.1)',
                 fill: true,
+                showLine: true,
                 tension: 0.3,
                 pointRadius: 0,
                 borderWidth: 2
@@ -601,6 +598,7 @@ const char index_html[] PROGMEM = R"rawliteral(
             },
             scales: {
               x: {
+                type: 'linear',
                 title: { display: true, text: 'Minutes', color: '#888' },
                 ticks: { color: '#888', maxTicksLimit: 10 },
                 grid: { color: 'rgba(255,255,255,0.05)' }
