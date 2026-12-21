@@ -123,7 +123,8 @@ float currentTemp = 0.0;
 float prevTemp = 0.0;  // For detecting rising/falling temperature
 
 // Thermal mass compensation - turn off heater early when rising
-const float UNDERSHOOT_OFFSET = 4.0;  // Turn off this many degrees below target when heating
+// Must be LESS than tolerance so turn-off point (target - undershoot) is above turn-on point (target - tolerance)
+const float UNDERSHOOT_OFFSET = 1.0;  // Turn off at 109°F for 110°F target, letting thermal mass coast to 110
 
 // ============== TIMING ==============
 unsigned long lastTempRequest = 0;
