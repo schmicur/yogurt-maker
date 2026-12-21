@@ -120,6 +120,10 @@ bool stageInitialized = false;
 bool processRunning = false;
 bool heaterOn = false;
 float currentTemp = 0.0;
+float prevTemp = 0.0;  // For detecting rising/falling temperature
+
+// Thermal mass compensation - turn off heater early when rising
+const float UNDERSHOOT_OFFSET = 4.0;  // Turn off this many degrees below target when heating
 
 // ============== TIMING ==============
 unsigned long lastTempRequest = 0;
@@ -282,6 +286,7 @@ void loop() {
     lastTempRequest = currentMillis;
   }
   if (tempRequested && (currentMillis - lastTempRequest >= 750)) {
+    prevTemp = currentTemp;  // Save previous temp for rise/fall detection
     currentTemp = readTemperature();
     tempRequested = false;
   }
@@ -796,10 +801,20 @@ void runStage() {
       break;
 
     case STAGE_HOLD:
-      if (currentTemp < (stage->targetTemp - stage->tolerance)) {
-        heaterOn = true;
-      } else if (currentTemp > (stage->targetTemp + stage->tolerance)) {
-        heaterOn = false;
+      // Smart thermal control with overshoot compensation
+      // When heating (temp rising), turn off EARLY to let thermal mass coast to target
+      // When cooling (temp falling), turn on at normal threshold
+      {
+        bool tempRising = (currentTemp > prevTemp + 0.1);  // Rising if gaining > 0.1°F
+        float turnOffTemp = tempRising ?
+          (stage->targetTemp - UNDERSHOOT_OFFSET) :  // Turn off early when heating
+          (stage->targetTemp + stage->tolerance);     // Normal upper threshold otherwise
+
+        if (currentTemp < (stage->targetTemp - stage->tolerance)) {
+          heaterOn = true;
+        } else if (currentTemp > turnOffTemp) {
+          heaterOn = false;
+        }
       }
 
       if (elapsed >= stage->duration) {
@@ -810,10 +825,18 @@ void runStage() {
 
     case STAGE_WAIT:
       // Hold at target temperature while waiting for user action (e.g., adding culture)
-      if (currentTemp < (stage->targetTemp - stage->tolerance)) {
-        heaterOn = true;
-      } else if (currentTemp > (stage->targetTemp + stage->tolerance)) {
-        heaterOn = false;
+      // Uses same smart thermal control as STAGE_HOLD
+      {
+        bool tempRising = (currentTemp > prevTemp + 0.1);
+        float turnOffTemp = tempRising ?
+          (stage->targetTemp - UNDERSHOOT_OFFSET) :
+          (stage->targetTemp + stage->tolerance);
+
+        if (currentTemp < (stage->targetTemp - stage->tolerance)) {
+          heaterOn = true;
+        } else if (currentTemp > turnOffTemp) {
+          heaterOn = false;
+        }
       }
       // No auto-advance - user must press Next when ready
       break;
